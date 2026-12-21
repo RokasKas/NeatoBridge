@@ -1,3 +1,18 @@
+I wanted a way to wirelessly connect to my D6 Neato with NeatoToolio for more detailed error logs and troubleshooting ability on the fly. In the process I also realized that I can fit 2 programs on my tiny 4MB esp32-s3 supermini if I add a button for switching between them. So here are the modifications:
+1) Added a button to the web UI to switch from partition OTA0 (where I installed the bridge) to OTA1 (where I installed OpenNeato).
+2) Added my Neato's hardware ID's to the list of allowed Flight Controllers.
+3) Incoming messages are filtered and modified in a way to allow for NeatoToolio's TCPIP connect function to work (TCPIP does not send proper cariage return and line feed commands (\r\n) that Neato expects through its USB port, so this fork adds them in on the fly).
+4) Added an extra line to the web UI to display the temperature of the esp32 chip (because I have it entombed inside the Neato robot)
+5) Added a low power mode for when I don't need to connect to it, so it's generating a little less heat sitting there doing nothing.
+
+Installing this requires cutting a usb C cable in half, soldering one end to the back of the original micro USB on the Neato and plugging the good end into the esp32-S3 supermini. You also need to supply power to the supermini so Neato would recognize it as a host device. I had a spare 5V buck converter lying around, so I wired that to Neato's battery. It outputs 5.5V, which is out of spec, but it works. When I supplied a flat 5V from my benchtop power supply, Neato did not communicate with the bridge, but at 5.5V it does.
+By also wiring the UART leads to the abundant GPIO pins on the esp32, you can also have OpenNeato available when the bridge is not needed.
+
+I would rate this a medium difficulty soldering job. All I will say, there are reachable alternative points that allow you to solder to the micro USB on the Neato. If you don't know how to find them with a multimeter, I'd say don't go ahead with it. Weird quirk - the micro usb no longer works.
+Interesting quirk of NeatoToolio - if you open the lidar view on it and uncheck test mode on the bottom, you can use normal vacuuming functions and when Neato spins up its turret, the lidar view lights up again and you can see what it sees as it vacuums.
+
+Modification made using Gemini and Copilot.
+
 # Betaflight - USB to Wifi - Bridge
 
 [![build](https://github.com/betaflight/bridge/actions/workflows/build.yml/badge.svg)](https://github.com/betaflight/bridge/actions/workflows/build.yml)
