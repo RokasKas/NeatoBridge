@@ -161,8 +161,10 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
             unlock();
             break;
         case WIFI_EVENT_STA_DISCONNECTED: {
-            // Modem sleep is only useful while the station link is up.
-            restore_full_power();
+            // Keep the selected power mode across transient link loss. The
+            // Wi-Fi driver retains the configured power-save mode while it
+            // reconnects; explicit network changes or AP fallback restore full
+            // power separately.
             // Decide under the lock, act after releasing it.
             enum { RETRY, RETRY_LATER, FALLBACK_AP, STOP } action;
             lock();
